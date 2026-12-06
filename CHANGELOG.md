@@ -16,6 +16,9 @@
 - 내부: 테스트에서 바꿔 끼울 수 있게 프롬프트·설치를 `deps` 객체로, 명령 정의를 `createProgram()` 으로 묶었습니다.
   export 를 선언 옆으로 옮겼습니다 (파일 끝의 `export { … }` 때문에 source map 커버리지가 최상위 줄을 덮이지 않은 것으로 잘못 세었습니다).
   CLI 동작은 같습니다.
+- CI: 줄 커버리지가 80% 미만이면 실패합니다 (`npm run coverage`, `--test-coverage-lines=80`). `lcov.info` 를 만들어
+  [Codecov](https://codecov.io/gh/delivery-junior/create-node-iris-app) 에 OIDC 로 올립니다 (`codecov.yml`, 목표 80%).
+  `test/sources.test.ts` 가 모든 `src/` 모듈을 불러와, 테스트가 import 하지 않는 파일도 기준에 포함됩니다.
 
 ## 2.0.2 — 생성 값 이스케이프 수정 + 템플릿 오류 기록 수정
 
