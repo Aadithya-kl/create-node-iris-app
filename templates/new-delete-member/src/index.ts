@@ -5,17 +5,18 @@ const logger = new Logger("Main");
 
 async function main() {
   const app = new App();
-  process.on("SIGINT", async () => {
-    logger.info("Received SIGINT, shutting down...");
-    await app.stop();
-    process.exit(0);
-  });
-
-  process.on("SIGTERM", async () => {
-    logger.info("Received SIGTERM, shutting down...");
-    await app.stop();
-    process.exit(0);
-  });
+  const shutdown = (signal: NodeJS.Signals) => {
+    logger.info(`Received ${signal}, shutting down...`);
+    app
+      .stop()
+      .then(() => process.exit(0))
+      .catch((error) => {
+        logger.error("Failed to stop cleanly", error);
+        process.exit(1);
+      });
+  };
+  process.on("SIGINT", shutdown);
+  process.on("SIGTERM", shutdown);
 
   // 봇 시작
   await app.start();
