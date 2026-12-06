@@ -1,5 +1,10 @@
 # create-node-iris-app
 
+[![npm](https://img.shields.io/npm/v/@delivery-junior/create-node-iris-app.svg)](https://www.npmjs.com/package/@delivery-junior/create-node-iris-app)
+[![CI](https://github.com/delivery-junior/create-node-iris-app/actions/workflows/ci.yml/badge.svg)](https://github.com/delivery-junior/create-node-iris-app/actions/workflows/ci.yml)
+[![license](https://img.shields.io/github/license/delivery-junior/create-node-iris-app)](./LICENSE)
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/delivery-junior/create-node-iris-app/badge)](https://scorecard.dev/viewer/?uri=github.com/delivery-junior/create-node-iris-app)
+
 [@delivery-junior/node-iris](https://www.npmjs.com/package/@delivery-junior/node-iris) 기반 TypeScript 카카오톡 봇 프로젝트를 만들어 주는 CLI 입니다.
 
 > 이전 이름: create-node-iris-app
