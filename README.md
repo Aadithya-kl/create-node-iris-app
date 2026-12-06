@@ -102,7 +102,7 @@ my-bot/
 | `IRIS_URL` | Iris 서버 주소 (`IP:PORT`). 필수 |
 | `LOG_LEVEL` | `error` / `warn` / `info` / `debug` |
 | `SAVE_CHAT_LOGS` | 채팅 로그 저장 여부 (`true`/`false`) |
-| `BANNED_USERS` | 차단할 사용자 ID, 쉼표 구분 (선택) |
+| `BANNED_USERS` | `@IsNotBanned` 로 막을 사용자 ID, 쉼표 구분 (선택, 비우면 아무도 막지 않음) |
 | `KAKAOLINK_APP_KEY`, `KAKAOLINK_ORIGIN` | 카카오링크 사용 시 (선택) |
 | `DATABASE_URL` | `new-delete-member` 의 Prisma DB 주소 |
 
@@ -121,6 +121,20 @@ node dist/index.js my-bot --yes --no-install
 ```
 
 템플릿은 `templates/<name>/` 에 있습니다. `package.json`, `README.md` 의 `{{PROJECT_NAME}}`, `{{PROJECT_DESCRIPTION}}`, `{{AUTHOR_NAME}}`, `{{NODE_IRIS_VERSION}}` 이 생성 시 치환되고, npm 이 `.gitignore` 를 배포물에서 빼기 때문에 템플릿에는 `_gitignore` 로 두고 생성 시 이름을 바꿉니다.
+
+## 배포(관리자용)
+
+`v*` 태그로 GitHub 릴리스를 발행하면 [`publish.yml`](./.github/workflows/publish.yml) 이
+npm **Trusted Publishing**(OIDC)으로 배포합니다. npm 토큰(`NPM_TOKEN`)은 쓰지 않으며, provenance 는 자동으로 붙습니다.
+태그와 `package.json` 의 `version` 이 다르면 실패하고, 이미 배포된 버전이면 건너뜁니다.
+
+처음 한 번만 설정:
+
+1. 첫 배포는 직접 합니다(패키지가 npm 에 있어야 Trusted Publisher 를 등록할 수 있음): `npm publish --access public`
+2. npmjs.com → 패키지 → **Settings** → **Trusted Publisher** → **GitHub Actions** 선택
+3. Organization `delivery-junior`, Repository `create-node-iris-app`, Workflow filename `publish.yml` 입력 후 저장
+
+이후에는 `package.json` 버전을 올리고 `vX.Y.Z` 릴리스를 발행하면 됩니다.
 
 ## 라이선스
 

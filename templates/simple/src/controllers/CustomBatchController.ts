@@ -222,6 +222,8 @@ class CustomBatchController {
 
   /**
    * 매일 오전 9시에 실행되는 일일 리포트 (cron 예제)
+   * cron 작업은 모은 메시지가 없어도 정해진 시각에 실행됩니다 (contexts 는 빈 배열).
+   * 메시지는 BatchScheduler.getInstance().addContextToSchedule("daily-report", context) 로 모읍니다.
    */
   @Schedule("0 9 * * *", "daily-report")
   async dailyReport(contexts: ChatContext[]) {

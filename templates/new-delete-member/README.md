@@ -332,7 +332,7 @@ export default class CustomUnknownController {
 - `@HasParam`: 파라미터가 있는 메시지만 처리
 - `@IsReply`: 답장 메시지만 처리
 - `@IsAdmin`: 관리자만 사용 가능
-- `@IsNotBanned`: 차단되지 않은 사용자만 사용 가능
+- `@IsNotBanned`: 차단되지 않은 사용자만 사용 가능 (차단 목록: `.env` 의 `BANNED_USERS` 또는 Bot 옵션 `bannedUsers`. 비어 있으면 아무도 막지 않음)
 - `@HasRole(['HOST', 'MANAGER'])`: 특정 역할만 사용 가능
 - `@AllowedRoom(['room1', 'room2'])`: 특정 방에서만 사용 가능
 
@@ -340,7 +340,7 @@ export default class CustomUnknownController {
 
 #### 스케줄링 관련
 
-- `addContextToSchedule(context, delay, key)`: 컨텍스트를 스케줄에 추가
+- `addContextToSchedule(scheduleId, context)`: 메시지(컨텍스트)를 해당 `@Schedule` 작업에 모으기
 - `scheduleMessage(id, roomId, message, time, metadata)`: 메시지 스케줄링
 
 #### 스로틀링 관리
