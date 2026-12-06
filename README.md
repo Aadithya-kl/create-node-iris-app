@@ -145,7 +145,7 @@ my-bot/
 ```bash
 npm ci
 npm run build          # dist/ 생성
-npm test               # 속성 기반 테스트 + 빌드된 CLI 실행 테스트 (build 후)
+npm test               # 속성 기반 테스트 + CLI 테스트 (build 후)
 npm run smoke          # 모든 템플릿을 --yes --no-install 로 생성해 검사 (build 후)
 node dist/index.js my-bot --yes --no-install
 ```

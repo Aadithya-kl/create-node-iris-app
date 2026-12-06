@@ -18,7 +18,7 @@ Node.js 버전, 패키지 매니저(npm/pnpm/yarn), 실행한 명령, 기대한 
 npm ci
 npm run typecheck      # 타입 검사
 npm run build          # dist/ 생성
-npm test               # 속성 기반 테스트(fast-check) + 빌드된 CLI 실행 테스트 (build 후)
+npm test               # 속성 기반 테스트(fast-check) + 빌드된 CLI 실행 테스트 + 프롬프트·설치를 가짜로 바꾼 CLI 테스트 (build 후)
 npm run smoke          # 모든 템플릿을 --yes --no-install 로 생성해 검사 (build 후)
 npm run format:check   # Prettier 형식 검사 (npm run format 으로 고침)
 npm run coverage       # 테스트 + 커버리지 보고 (build 후, 줄·분기·함수 %)
@@ -59,6 +59,8 @@ Dependabot 같은 자동화 PR 에는 적용하지 않습니다. 현재 CI 에�
 - **새 기능이나 동작 변경에는 그 동작을 확인하는 테스트를 같은 PR 에 추가합니다.** 버그 수정에는 그 버그를 재현하는 테스트를 넣어 주세요.
 - 테스트는 Node 내장 `node:test` 로 `test/*.test.ts` 에 씁니다. 입력 검증·파싱 로직은
   [fast-check](https://fast-check.dev) 속성 기반 테스트([`test/property.test.ts`](./test/property.test.ts))에 불변식을 추가해 주세요.
+  CLI 흐름은 [`test/index.test.ts`](./test/index.test.ts) 처럼 `deps.prompt`·`deps.install` 을 가짜로 바꿔 임시 폴더에서 검사합니다
+  (실제 `npm install`·네트워크·홈 폴더는 쓰지 않습니다).
 - 새 템플릿이나 생성 파일 변경은 [`scripts/smoke.mjs`](./scripts/smoke.mjs) 검사에 반영합니다.
 - 테스트가 없는 기능 PR 은 테스트가 추가될 때까지 병합하지 않습니다.
 

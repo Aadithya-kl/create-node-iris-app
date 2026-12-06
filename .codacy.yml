@@ -3,8 +3,10 @@
 #   읽고 쓰는 경로는 그 임시 폴더와 templates/ 뿐입니다 (path-traversal 규칙 오탐).
 # - test/cli.test.ts: 빌드된 CLI 를 실행하는 테스트. scripts/ 와 같이 테스트가 직접 만든 임시 폴더
 #   (os.tmpdir() 아래 mkdtemp)와 저장소의 dist/·package.json 만 읽고 씁니다 (path-traversal 규칙 오탐).
+# - test/index.test.ts: 같은 이유. 빌드된 dist/index.js 를 require 하고 mkdtemp 로 만든 임시 폴더만 씁니다.
 # - .github/assets/src/: README 배너 이미지를 그리는 로컬 스크립트와 HTML.
 exclude_paths:
   - 'scripts/**'
   - 'test/cli.test.ts'
+  - 'test/index.test.ts'
   - '.github/assets/src/**'
