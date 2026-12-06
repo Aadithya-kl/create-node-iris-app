@@ -34,7 +34,7 @@
 | 명령줄 인자 (설명·작성자) | JSON 깨짐·치환 패턴 주입 | R2, 속성 테스트(`renderTemplate`), CLI 테스트 |
 | 명령줄 인자 (패키지 매니저) | 임의 명령 실행 | R3, 허용 목록(`parsePackageManager`) |
 | 환경 변수 `npm_config_user_agent` | 패키지 매니저 판별 조작 | 접두사로 npm/pnpm/yarn 중 하나만 고름 |
-| 공급망(의존성·빌드) | 악성 의존성, 배포본 변조 | 정확한 버전 고정 + lockfile, Dependabot, npm audit, Actions SHA 고정, OIDC 배포, provenance |
+| 공급망(의존성·빌드) | 악성 의존성, 배포본 변조 | 정확한 버전 고정 + lockfile, Dependabot 알림·보안 업데이트, 주간 Dependabot 버전 업데이트, OpenSSF Scorecard, CodeQL, Actions SHA 고정, OIDC 배포, provenance |
 
 ## 3. 신뢰 경계
 
@@ -59,7 +59,7 @@
 | OS 명령 주입 (CWE-78) | R3, `execFileSync` + 허용 목록, 셸 없음(Windows 제외) |
 | 주입·출력 이스케이프 (CWE-74/116) | R2, `renderTemplate` 의 JSON 이스케이프, `$&` 등 치환 패턴 무력화 |
 | 데이터 덮어쓰기 (CWE-73) | R5 |
-| 취약한 의존성 (CWE-1395) | Dependabot(주간)·npm audit·Scorecard, SECURITY.md 의 수정 기한 |
+| 취약한 의존성 (CWE-1395) | Dependabot 알림과 Dependabot 보안 업데이트(켜져 있음, 알려진 취약점이 생기면 수정 PR 자동 생성), 주간 Dependabot 버전 업데이트(npm·GitHub Actions), OpenSSF Scorecard(주간), CodeQL, SECURITY.md 의 수정 기한 |
 | 비밀 노출 (CWE-798) | 저장소에 비밀 없음(secret scanning·push protection), 템플릿 `.env` 는 자리표시자만 |
 
 ## 6. 검증 방법
@@ -76,4 +76,5 @@ inserted literally and JSON-escaped; no shell, allow-listed package manager via 
 optional package-manager install; never overwrites without confirmation; reproducible, provenance-attested releases)
 and non-goals N1–N4 (the package-manager install and its lifecycle scripts are not confined — use `--no-install` to skip it; safety of installed dependencies and of how the generated bot is operated is the user's
 responsibility). Sections 2–5 give the threat model, trust boundaries, secure design principles and the common
-weaknesses countered (path traversal, command injection, output escaping, overwrite, vulnerable deps, secrets).
+weaknesses countered (path traversal, command injection, output escaping, overwrite, vulnerable deps, secrets). Vulnerable dependencies of this project are tracked with Dependabot
+alerts and Dependabot security updates (enabled), weekly Dependabot version updates, OpenSSF Scorecard and CodeQL.
