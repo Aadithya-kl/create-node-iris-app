@@ -7,6 +7,7 @@ dist/
 .env.*
 !templates/**/.env.example
 .test-build/
+lcov.info
 
 # AI 리뷰 워크플로 임시 결과
 .ai-review/

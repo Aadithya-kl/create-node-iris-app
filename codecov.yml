@@ -1,0 +1,20 @@
+# Codecov 설정. 커버리지는 CI(ci.yml)의 Node 내장 커버리지(lcov)에서 올라옵니다.
+# 기준: 프로젝트 전체 줄 커버리지 80% (CI 도 package.json 의 --test-coverage-lines=80 으로 같은 기준을 강제).
+coverage:
+  precision: 2
+  round: down
+  status:
+    project:
+      default:
+        target: 80%
+        threshold: 0%
+    patch:
+      default:
+        informational: true
+comment:
+  layout: "condensed_header, diff, files"
+  require_changes: true
+ignore:
+  - "scripts/**"
+  - "test/**"
+  - "templates/**"

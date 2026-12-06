@@ -1,5 +1,25 @@
 # Changelog
 
+## 다음 버전 (미배포)
+
+생성 결과와 CLI 동작 변화는 없습니다.
+
+- 문서: 운영 방식(`GOVERNANCE.md`), 로드맵(`ROADMAP.md`), 행동 강령(`CODE_OF_CONDUCT.md`, Contributor Covenant 2.1),
+  구조(`docs/ARCHITECTURE.md`), 보안 요구 사항·보증(`docs/SECURITY-ASSURANCE.md`) 추가.
+  `CONTRIBUTING.md` 에 DCO 서명·코드 리뷰 기준·코딩 스타일, `SECURITY.md` 에 배포본 검증 방법(서명·출처 증명·재현 빌드) 추가.
+- 테스트: 빌드된 CLI 를 실제로 실행하는 `test/cli.test.ts` (모든 템플릿 생성, 잘못된 이름·템플릿·패키지 매니저 거부, 기존 디렉터리 보호, 값 기록).
+- 개발: Prettier(`format:check`)를 CI 에서 강제하고 코드 형식을 맞춤. TypeScript 추가 검사(`noUnusedLocals` 등) 켬.
+  CI 에서 테스트 커버리지 측정(`coverage`, Node 내장).
+- 테스트: `test/index.test.ts` — 빌드된 CLI 를 같은 프로세스에서 실행하며 프롬프트(`deps.prompt`)와 의존성 설치(`deps.install`)를
+  가짜로 바꿔 대화형 질문·기본값, 명령줄 값만 빼고 묻기, 두 템플릿의 생성 결과(자리표시자·`.gitignore`·`.env`), 기존 폴더 덮어쓰기 확인,
+  설치 실패 안내, 복사 실패·잘못된 입력의 종료 코드를 검사합니다. 줄 커버리지 61.9% → 99.0%.
+- 내부: 테스트에서 바꿔 끼울 수 있게 프롬프트·설치를 `deps` 객체로, 명령 정의를 `createProgram()` 으로 묶었습니다.
+  export 를 선언 옆으로 옮겼습니다 (파일 끝의 `export { … }` 때문에 source map 커버리지가 최상위 줄을 덮이지 않은 것으로 잘못 세었습니다).
+  CLI 동작은 같습니다.
+- CI: 줄 커버리지가 80% 미만이면 실패합니다 (`npm run coverage`, `--test-coverage-lines=80`). `lcov.info` 를 만들어
+  [Codecov](https://codecov.io/gh/delivery-junior/create-node-iris-app) 에 OIDC 로 올립니다 (`codecov.yml`, 목표 80%).
+  `test/sources.test.ts` 가 모든 `src/` 모듈을 불러와, 테스트가 import 하지 않는 파일도 기준에 포함됩니다.
+
 ## 2.0.2 — 생성 값 이스케이프 수정 + 템플릿 오류 기록 수정
 
 ### 수정

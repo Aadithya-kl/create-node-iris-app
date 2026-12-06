@@ -17,7 +17,7 @@ import {
   validateProjectName,
 } from "./util";
 
-interface ProjectAnswers {
+export interface ProjectAnswers {
   projectName: string;
   template: string;
   description: string;
@@ -71,7 +71,20 @@ const RENAMED_FILES: Record<string, string> = {
   _gitignore: ".gitignore",
 };
 
-const program = new Command();
+/**
+ * Side effects the CLI delegates to: interactive prompts and the dependency install.
+ * Tests replace these with stubs so they never wait for a TTY or run a real install.
+ */
+export const deps = {
+  prompt: inquirer.prompt.bind(inquirer) as typeof inquirer.prompt,
+  install(packageManager: PackageManager, cwd: string): void {
+    // packageManager is one of PACKAGE_MANAGERS (validated); no shell except on Windows,
+    // where npm/pnpm/yarn are .cmd shims that need one.
+    const installOptions = { cwd, stdio: "pipe" as const, shell: process.platform === "win32" };
+    // eslint-disable-next-line security/detect-child-process -- fixed command name
+    execFileSync(packageManager, ["install"], installOptions); // nosemgrep
+  },
+};
 
 function readOwnVersion(): string {
   try {
@@ -93,13 +106,13 @@ function packageManagerChoices(defaultPm: PackageManager) {
   }));
 }
 
-async function main(options: CliOptions = {}): Promise<void> {
+export async function main(options: CliOptions = {}): Promise<void> {
   console.log(chalk.blue.bold("🤖 Create Node Iris App"));
   console.log(chalk.gray("Easily start your KakaoTalk bot project!\n"));
 
   const defaultPm = parsePackageManager(options.packageManager) ?? detectPackageManager();
 
-  const answers = await inquirer.prompt<ProjectAnswers>([
+  const answers = await deps.prompt<ProjectAnswers>([
     {
       type: "input",
       name: "projectName",
@@ -146,10 +159,7 @@ async function main(options: CliOptions = {}): Promise<void> {
   await createProject(answers);
 }
 
-async function applyTemplateVariables(
-  targetDir: string,
-  answers: ProjectAnswers
-): Promise<void> {
+async function applyTemplateVariables(targetDir: string, answers: ProjectAnswers): Promise<void> {
   const { projectName, description, author } = answers;
   const vars = {
     PROJECT_NAME: projectName,
@@ -178,19 +188,15 @@ async function renameSpecialFiles(targetDir: string): Promise<void> {
   }
 }
 
-async function createProject(
+export async function createProject(
   answers: ProjectAnswers,
-  options: { nonInteractive?: boolean } = {}
+  options: { nonInteractive?: boolean } = {},
 ): Promise<void> {
   const { projectName, template, packageManager, installDependencies } = answers;
 
   const templateInfo = findTemplate(template);
   if (!templateInfo) {
-    console.error(
-      chalk.red(
-        `Unknown template '${template}'. Available: ${TEMPLATES.map((t) => t.name).join(", ")}`
-      )
-    );
+    console.error(chalk.red(`Unknown template '${template}'. Available: ${TEMPLATES.map((t) => t.name).join(", ")}`));
     process.exit(1);
   }
 
@@ -202,14 +208,13 @@ async function createProject(
 
   // Check if project directory exists
   // eslint-disable-next-line security/detect-non-literal-fs-filename -- targetDir from resolveProjectDir()
-  if (fs.existsSync(targetDir)) { // nosemgrep
+  const targetExists = fs.existsSync(targetDir); // nosemgrep
+  if (targetExists) {
     if (options.nonInteractive) {
-      console.error(
-        chalk.red(`Directory '${projectName}' already exists. Remove it or choose another name.`)
-      );
+      console.error(chalk.red(`Directory '${projectName}' already exists. Remove it or choose another name.`));
       process.exit(1);
     }
-    const { overwrite } = await inquirer.prompt<{ overwrite: boolean }>([
+    const { overwrite } = await deps.prompt<{ overwrite: boolean }>([
       {
         type: "confirm",
         name: "overwrite",
@@ -249,14 +254,7 @@ async function createProject(
     if (installDependencies) {
       const installSpinner = ora("Installing dependencies...").start();
       try {
-        // packageManager is one of PACKAGE_MANAGERS (validated); no shell except on Windows,
-        // where npm/pnpm/yarn are .cmd shims that need one.
-        // eslint-disable-next-line security/detect-child-process -- fixed command name
-        execFileSync(packageManager, ["install"], { // nosemgrep
-          cwd: targetDir,
-          stdio: "pipe",
-          shell: process.platform === "win32",
-        });
+        deps.install(packageManager, targetDir);
         installSpinner.succeed("Dependencies installed successfully!");
       } catch {
         installSpinner.fail("Failed to install dependencies.");
@@ -292,100 +290,98 @@ async function createProject(
   }
 }
 
-// eslint-disable-next-line xss/no-mixed-html -- CLI help text ("<template>" is commander syntax, not HTML)
-program
-  .name("create-node-iris-app")
-  .description("Node Iris template generator for KakaoTalk bot projects")
-  .version(readOwnVersion())
-  .argument("[project-name]", "Project name")
-  .option(
-    "-t, --template <template>",
-    `Template to use (${TEMPLATES.map((t) => t.name).join(", ")})`
-  )
-  .option("-d, --description <description>", "Project description")
-  .option("-a, --author <author>", "Author name")
-  .option("-p, --package-manager <pm>", `Package manager (${PACKAGE_MANAGERS.join(", ")})`)
-  .option("--no-install", "Skip installing dependencies")
-  .option("-y, --yes", "Skip prompts and use defaults for anything not given")
-  .action(async (projectName: string | undefined, options: CliOptions) => {
-    try {
-      if (options.template !== undefined && !findTemplate(options.template)) {
-        throw new Error(
-          `Unknown template '${options.template}'. Available: ${TEMPLATES.map((t) => t.name).join(", ")}`
-        );
-      }
-      const packageManager = parsePackageManager(options.packageManager);
-
-      if (!projectName) {
-        if (options.yes) {
-          throw new Error("A project name is required when using --yes.");
+export function createProgram(): Command {
+  const program = new Command();
+  // eslint-disable-next-line xss/no-mixed-html -- CLI help text ("<template>" is commander syntax, not HTML)
+  program
+    .name("create-node-iris-app")
+    .description("Node Iris template generator for KakaoTalk bot projects")
+    .version(readOwnVersion())
+    .argument("[project-name]", "Project name")
+    .option("-t, --template <template>", `Template to use (${TEMPLATES.map((t) => t.name).join(", ")})`)
+    .option("-d, --description <description>", "Project description")
+    .option("-a, --author <author>", "Author name")
+    .option("-p, --package-manager <pm>", `Package manager (${PACKAGE_MANAGERS.join(", ")})`)
+    .option("--no-install", "Skip installing dependencies")
+    .option("-y, --yes", "Skip prompts and use defaults for anything not given")
+    .action(async (projectName: string | undefined, options: CliOptions) => {
+      try {
+        if (options.template !== undefined && !findTemplate(options.template)) {
+          throw new Error(
+            `Unknown template '${options.template}'. Available: ${TEMPLATES.map((t) => t.name).join(", ")}`,
+          );
         }
-        await main(options);
-        return;
+        const packageManager = parsePackageManager(options.packageManager);
+
+        if (!projectName) {
+          if (options.yes) {
+            throw new Error("A project name is required when using --yes.");
+          }
+          await main(options);
+          return;
+        }
+
+        const valid = validateProjectName(projectName);
+        if (valid !== true) {
+          throw new Error(valid);
+        }
+
+        // If project name is provided as argument, skip some steps
+        const answers: ProjectAnswers = {
+          projectName,
+          template: options.template || "simple",
+          description: options.description ?? "",
+          author: options.author ?? "",
+          packageManager: packageManager ?? detectPackageManager(),
+          installDependencies: options.install !== false,
+        };
+
+        if (!options.yes) {
+          // Ask only for what was not given on the command line
+          const defaultPm = answers.packageManager;
+          const additionalAnswers = await deps.prompt<Partial<ProjectAnswers>>([
+            {
+              type: "input",
+              name: "description",
+              message: "Project description (optional):",
+              default: "",
+              when: options.description === undefined,
+            },
+            {
+              type: "input",
+              name: "author",
+              message: "Author name (optional):",
+              default: "",
+              when: options.author === undefined,
+            },
+            {
+              type: "select",
+              name: "packageManager",
+              message: "Package manager:",
+              choices: packageManagerChoices(defaultPm),
+              default: defaultPm,
+              when: packageManager === undefined,
+            },
+            {
+              type: "confirm",
+              name: "installDependencies",
+              message: "Install dependencies automatically?",
+              default: true,
+              when: options.install !== false,
+            },
+          ]);
+          Object.assign(answers, additionalAnswers);
+        }
+
+        await createProject(answers, { nonInteractive: options.yes });
+      } catch (error) {
+        console.error(chalk.red(error instanceof Error ? error.message : String(error)));
+        process.exit(1);
       }
-
-      const valid = validateProjectName(projectName);
-      if (valid !== true) {
-        throw new Error(valid);
-      }
-
-      // If project name is provided as argument, skip some steps
-      const answers: ProjectAnswers = {
-        projectName,
-        template: options.template || "simple",
-        description: options.description ?? "",
-        author: options.author ?? "",
-        packageManager: packageManager ?? detectPackageManager(),
-        installDependencies: options.install !== false,
-      };
-
-      if (!options.yes) {
-        // Ask only for what was not given on the command line
-        const defaultPm = answers.packageManager;
-        const additionalAnswers = await inquirer.prompt<Partial<ProjectAnswers>>([
-          {
-            type: "input",
-            name: "description",
-            message: "Project description (optional):",
-            default: "",
-            when: options.description === undefined,
-          },
-          {
-            type: "input",
-            name: "author",
-            message: "Author name (optional):",
-            default: "",
-            when: options.author === undefined,
-          },
-          {
-            type: "select",
-            name: "packageManager",
-            message: "Package manager:",
-            choices: packageManagerChoices(defaultPm),
-            default: defaultPm,
-            when: packageManager === undefined,
-          },
-          {
-            type: "confirm",
-            name: "installDependencies",
-            message: "Install dependencies automatically?",
-            default: true,
-            when: options.install !== false,
-          },
-        ]);
-        Object.assign(answers, additionalAnswers);
-      }
-
-      await createProject(answers, { nonInteractive: options.yes });
-    } catch (error) {
-      console.error(chalk.red(error instanceof Error ? error.message : String(error)));
-      process.exit(1);
-    }
-  });
-
-if (require.main === module) {
-  program.parse();
+    });
+  return program;
 }
 
-export { createProject, main };
-export type { ProjectAnswers };
+if (require.main === module) {
+  createProgram().parse();
+}
