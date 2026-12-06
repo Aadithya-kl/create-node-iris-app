@@ -19,6 +19,9 @@
 - CI: 줄 커버리지가 80% 미만이면 실패합니다 (`npm run coverage`, `--test-coverage-lines=80`). `lcov.info` 를 만들어
   [Codecov](https://codecov.io/gh/delivery-junior/create-node-iris-app) 에 OIDC 로 올립니다 (`codecov.yml`, 목표 80%).
   `test/sources.test.ts` 가 모든 `src/` 모듈을 불러와, 테스트가 import 하지 않는 파일도 기준에 포함됩니다.
+- 패키지: npm `bin` 진입점을 `bin/create-node-iris-app.js` 로 옮겼습니다. 이 파일이 shebang 을 갖고 `dist/index.js` 를 불러 실행합니다.
+  `src/index.ts` 에서는 shebang 을 뺐습니다 (tsc 가 shebang 을 source map 매핑 없이 복사해 커버리지가 그 줄을 항상 덮이지 않은 것으로 셌습니다).
+  `create-node-iris-app` 명령과 `node dist/index.js` 실행은 그대로 동작합니다. smoke 테스트와 `test/cli.test.ts` 는 실제 배포되는 `bin` 진입점으로 실행합니다.
 
 ## 2.0.2 — 생성 값 이스케이프 수정 + 템플릿 오류 기록 수정
 

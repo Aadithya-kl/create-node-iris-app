@@ -10,12 +10,13 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const cli = path.join(root, "dist", "index.js");
+// the npm "bin" entry, which loads dist/index.js
+const cli = path.join(root, "bin", "create-node-iris-app.js");
 const templates = fs.readdirSync(path.join(root, "templates"));
 const workDir = process.argv[2] ? path.resolve(process.argv[2]) : fs.mkdtempSync(path.join(os.tmpdir(), "cnia-smoke-"));
 fs.mkdirSync(workDir, { recursive: true });
 
-if (!fs.existsSync(cli)) {
+if (!fs.existsSync(path.join(root, "dist", "index.js"))) {
   console.error("dist/index.js not found. Run `npm run build` first.");
   process.exit(1);
 }
