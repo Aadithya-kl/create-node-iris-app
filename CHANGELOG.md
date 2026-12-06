@@ -1,8 +1,9 @@
 # Changelog
 
-## 다음 버전 (미배포)
+## 2.0.3 — npm 실행 진입점 분리 + 테스트·문서 정비
 
-생성 결과와 CLI 동작 변화는 없습니다.
+생성 결과와 CLI 동작 변화는 없습니다. `create-node-iris-app` 명령의 진입점이 `bin/create-node-iris-app.js` 로 바뀌었고,
+테스트 커버리지(줄·분기·함수 100%)와 운영 문서를 정비했습니다.
 
 - 문서: `GOVERNANCE.md`·`CONTRIBUTING.md` 를 실제 운영에 맞춤 — 두 번째 메인테이너 계정(@delivery-jr-automate, 승인은 AI 자동 검토로 표시)을 역할 표와 연속성 절에 넣고, `main` 보호 규칙(코드 오너 승인 1건, 마지막 push 뒤 승인, 스레드 해결, 필수 검사, 관리자도 우회 없음)을 적었습니다. `ROADMAP.md` 커버리지 항목(80% 기준 달성 → 유지), `docs/SECURITY-ASSURANCE.md` 의존성 감시 설명(npm audit → Dependabot 알림·보안 업데이트, Scorecard, CodeQL)을 고쳤습니다.
 - 문서: 운영 방식(`GOVERNANCE.md`), 로드맵(`ROADMAP.md`), 행동 강령(`CODE_OF_CONDUCT.md`, Contributor Covenant 2.1),
