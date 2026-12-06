@@ -1,4 +1,3 @@
-#!/usr/bin/env node
 import chalk from "chalk";
 import { execFileSync } from "child_process";
 import { Command } from "commander";

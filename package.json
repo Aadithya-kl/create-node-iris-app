@@ -8,9 +8,10 @@
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
   "bin": {
-    "create-node-iris-app": "dist/index.js"
+    "create-node-iris-app": "bin/create-node-iris-app.js"
   },
   "files": [
+    "bin/",
     "dist/",
     "templates/"
   ],

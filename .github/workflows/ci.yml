@@ -36,7 +36,7 @@ jobs:
           {
             echo '### Test coverage (Node built-in, src/ via source maps)'
             echo '```'
-            grep -E '^ℹ (file|all files| +(index|util)\.ts)' coverage.txt | sed 's/^ℹ //'
+            grep -E '^ℹ (file|all files| +((index|util)\.ts|create-node-iris-app\.js))' coverage.txt | sed 's/^ℹ //'
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
       - name: Keep lcov report
