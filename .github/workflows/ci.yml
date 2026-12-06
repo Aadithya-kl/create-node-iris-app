@@ -26,7 +26,8 @@ jobs:
       - run: npm run format:check
       - run: npm run build
       - run: npm test
-      # 커버리지(줄·분기·함수 %)는 한 버전에서만 측정해 작업 요약에 남깁니다. 기준치로 실패시키지는 않습니다.
+      # 커버리지(줄·분기·함수 %)는 한 버전에서만 측정합니다. 줄 커버리지가 80% 미만이면 실패합니다
+      # (package.json 의 --test-coverage-lines=80). lcov.info 는 아래 codecov 작업이 올립니다.
       - name: Coverage
         if: matrix.node == 24
         run: |
@@ -38,7 +39,37 @@ jobs:
             grep -E '^ℹ (file|all files| +(index|util)\.ts)' coverage.txt | sed 's/^ℹ //'
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
+      - name: Keep lcov report
+        if: matrix.node == 24
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: lcov
+          path: lcov.info
+          if-no-files-found: error
+          retention-days: 7
       - name: Smoke-generate each template
         run: npm run smoke -- "$RUNNER_TEMP/smoke"
       - name: Pack dry run
         run: npm pack --dry-run
+
+  # Codecov 업로드. OIDC 토큰(id-token: write)이 필요한 이 작업에만 권한을 줍니다.
+  # codecov.io 에서 저장소가 활성화되지 않았을 때도 CI 를 막지 않습니다 (fail_ci_if_error: false).
+  codecov:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: lcov
+      - uses: codecov/codecov-action@0fb7174895f61a3b6b78fc075e0cd60383518dac # v5.5.5
+        with:
+          files: lcov.info
+          disable_search: true
+          use_oidc: true
+          fail_ci_if_error: false

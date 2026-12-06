@@ -7,3 +7,4 @@ dist/
 .env.*
 !templates/**/.env.example
 .test-build/
+lcov.info

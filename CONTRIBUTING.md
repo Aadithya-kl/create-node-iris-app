@@ -21,7 +21,7 @@ npm run build          # dist/ 생성
 npm test               # 속성 기반 테스트(fast-check) + 빌드된 CLI 실행 테스트 + 프롬프트·설치를 가짜로 바꾼 CLI 테스트 (build 후)
 npm run smoke          # 모든 템플릿을 --yes --no-install 로 생성해 검사 (build 후)
 npm run format:check   # Prettier 형식 검사 (npm run format 으로 고침)
-npm run coverage       # 테스트 + 커버리지 보고 (build 후, 줄·분기·함수 %)
+npm run coverage       # 테스트 + 커버리지 보고·lcov.info (build 후, 줄 80% 미만이면 실패)
 ```
 
 CI([`ci.yml`](./.github/workflows/ci.yml))가 풀 리퀘스트마다 Node 22·24·26 에서 위 명령을 실행합니다.
