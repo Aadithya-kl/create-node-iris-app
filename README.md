@@ -12,6 +12,10 @@ npm create @delivery-junior/node-iris-app@latest
 
 [![npm](https://img.shields.io/npm/v/@delivery-junior/create-node-iris-app.svg)](https://www.npmjs.com/package/@delivery-junior/create-node-iris-app)
 [![CI](https://github.com/delivery-junior/create-node-iris-app/actions/workflows/ci.yml/badge.svg)](https://github.com/delivery-junior/create-node-iris-app/actions/workflows/ci.yml)
+[![CodeQL](https://github.com/delivery-junior/create-node-iris-app/actions/workflows/codeql.yml/badge.svg)](https://github.com/delivery-junior/create-node-iris-app/actions/workflows/codeql.yml)
+[![codecov](https://codecov.io/gh/delivery-junior/create-node-iris-app/graph/badge.svg)](https://codecov.io/gh/delivery-junior/create-node-iris-app)
+[![node](https://img.shields.io/node/v/@delivery-junior/create-node-iris-app)](./package.json)
+[![npm provenance](https://img.shields.io/badge/npm-provenance-blue?logo=npm)](https://www.npmjs.com/package/@delivery-junior/create-node-iris-app#provenance)
 [![license](https://img.shields.io/github/license/delivery-junior/create-node-iris-app)](./LICENSE)
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/delivery-junior/create-node-iris-app/badge)](https://scorecard.dev/viewer/?uri=github.com/delivery-junior/create-node-iris-app)
 [![OpenSSF Best Practices](https://www.bestpractices.dev/projects/17549/badge)](https://www.bestpractices.dev/projects/17549)
