@@ -179,4 +179,8 @@ test("fileIn: the result is always inside the directory, or it throws", () => {
   assert.equal(fileIn(dir, "package.json"), path.join(dir, "package.json"));
   assert.throws(() => fileIn(dir, "../x"));
   assert.throws(() => fileIn(dir, "/etc/passwd"));
+  assert.throws(() => fileIn(dir, "."));
+  assert.throws(() => fileIn(dir, ""));
+  assert.throws(() => fileIn(dir, "./"));
+  assert.throws(() => fileIn(dir, "a/.."));
 });
