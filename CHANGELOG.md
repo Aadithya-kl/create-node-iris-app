@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.0.1 — 배포 자동화 확인 + 보안 설정 정비
+
+생성되는 프로젝트는 바뀌지 않습니다. GitHub Actions(npm Trusted Publishing)로 자동 배포되는 첫 버전이며, npm provenance 가 붙습니다.
+
+- CodeQL 정적 분석, Dependabot(github-actions·npm 주간) 추가.
+- `SECURITY.md` 추가, 비공개 취약점 제보 활성화.
+- 배포 워크플로: `npm install -g npm@latest` 대신 Node 24 내장 npm(11.5.1 이상) 확인, 릴리스 게시로만 배포(태그 push 중복 실행 제거).
+- 릴리스에 npm tarball·SHA-256·Sigstore 출처 증명(`.intoto.jsonl`) 첨부.
+- `main` 브랜치 규칙(강제 push·삭제 금지, 선형 기록, CI 필수).
+
 ## 2.0.0
 
 패키지 이름과 의존 라이브러리 스코프가 바뀌는 메이저 릴리스입니다.
