@@ -180,3 +180,15 @@ test("fileIn: the result is always inside the directory, or it throws", () => {
   assert.throws(() => fileIn(dir, "../x"));
   assert.throws(() => fileIn(dir, "/etc/passwd"));
 });
+
+test("renderTemplate: unknown {{TOKENS}} are left as they are, known ones are replaced", () => {
+  assert.equal(renderTemplate("{{UNKNOWN}} {{X}} {{lower}}", { X: "x" }), "{{UNKNOWN}} x {{lower}}");
+  assert.equal(renderTemplate('"{{UNKNOWN}}": "{{X}}"', { X: 'a"b' }, { json: true }), '"{{UNKNOWN}}": "a\\"b"');
+});
+
+test("resolveProjectDir: refuses a target that path resolution puts anywhere but cwd/<name>", (t) => {
+  // validateProjectName already rules this out; the second check is defence in depth, so
+  // simulate path.resolve/path.relative disagreeing with the validated name
+  t.mock.method(path, "relative", () => `..${path.sep}elsewhere`);
+  assert.throws(() => resolveProjectDir(path.resolve("/work/dir"), "bot"), /Invalid project directory: bot/);
+});
