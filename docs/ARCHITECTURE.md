@@ -22,7 +22,7 @@ create-node-iris-app 은 `npm create @delivery-junior/node-iris-app` 으로 실�
 | `src/util.ts` | 입출력 없는 함수: 프로젝트 이름 검증(`[A-Za-z0-9_-]+`), 패키지 매니저 판별·검증, 템플릿 치환(`renderTemplate`), 경로 확인(`resolveProjectDir`, `fileIn`) |
 | `templates/simple`, `templates/new-delete-member` | 생성될 봇 프로젝트. `package.json`·`README.md` 의 `{{PROJECT_NAME}}` 등을 치환 |
 | `scripts/smoke.mjs` | 빌드된 CLI 로 모든 템플릿을 생성해 결과 파일을 검사 |
-| `test/` | `property.test.ts`(fast-check 속성 테스트), `cli.test.ts`(빌드된 CLI 를 실제로 실행) |
+| `test/` | `property.test.ts`(fast-check 속성 테스트), `cli.test.ts`(빌드된 CLI 를 실제로 실행), `index.test.ts`(빌드된 CLI 를 같은 프로세스에서 실행 — 프롬프트·설치를 `deps` 로 바꿔 끼워 대화형 흐름·덮어쓰기·설치 실패·오류 경로 검사) |
 
 ## 설계 원칙
 
