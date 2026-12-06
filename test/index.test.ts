@@ -345,3 +345,38 @@ test(
     }
   },
 );
+
+test("--version falls back to 0.0.0 when package.json cannot be read", () => {
+  mock.method(fsExtra, "readJsonSync", () => {
+    throw new Error("ENOENT");
+  });
+  assert.equal(cli.createProgram().version(), "0.0.0");
+});
+
+test("--version falls back to 0.0.0 when package.json has no string version", () => {
+  mock.method(fsExtra, "readJsonSync", () => ({ version: 2 }));
+  assert.equal(cli.createProgram().version(), "0.0.0");
+});
+
+test("a template without README.md is still generated, with package.json filled in", async () => {
+  // drop README.md right after the template is copied, as if a template shipped without one
+  const realCopy = fsExtra.copy.bind(fsExtra) as (src: string, dest: string) => Promise<void>;
+  mock.method(fsExtra, "copy", async (src: string, dest: string) => {
+    await realCopy(src, dest);
+    if (path.basename(dest) === "bot") fs.rmSync(path.join(dest, "README.md"));
+  });
+  await runCli("bot", "--yes", "--no-install", "-d", "no readme");
+
+  assert.ok(!fs.existsSync(path.join(cwd, "bot", "README.md")));
+  assert.equal(readJson("bot", "package.json").description, "no readme");
+  assert.match(out.join("\n"), /Project created successfully/);
+});
+
+test("a non-Error rejection (e.g. from a prompt) is printed as-is and exits 1", async () => {
+  cli.deps.prompt = (async () => {
+    throw "prompt aborted";
+  }) as unknown as typeof cli.deps.prompt;
+  await expectExit(runCli("bot"));
+  assert.match(err.join("\n"), /prompt aborted/);
+  assert.deepEqual(fs.readdirSync(cwd), []);
+});
